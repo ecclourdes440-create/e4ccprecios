@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f4f6fa;color:#222;min-height:100vh}
+.header{background:#1a237e;color:#fff;padding:18px 24px}
+.logo{font-size:26px;font-weight:700;letter-spacing:2px}
+.logo span{color:#ffd600}
+.promo{font-size:12px;opacity:.8;margin-top:2px}
+.container{max-width:860px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:1fr 300px;gap:20px}
+@media(max-width:680px){.container{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:20px}
+.card h2{font-size:14px;font-weight:600;margin-bottom:14px;color:#1a237e;display:flex;align-items:center;gap:8px}
+.step{background:#1a237e;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+label{font-size:13px;color:#555;display:block;margin-bottom:5px;margin-top:12px}
+label:first-of-type{margin-top:0}
+select{width:100%;padding:9px 12px;border:0.5px solid #ccc;border-radius:8px;font-size:14px;background:#fff;color:#222;outline:none}
+select:focus{border-color:#1a237e}
+.tg{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{padding:8px 16px;border:0.5px solid #ccc;border-radius:8px;font-size:13px;cursor:pointer;background:#fff;color:#444;transition:all .15s}
+.btn.active{background:#1a237e;color:#fff;border-color:#1a237e}
+.btn:hover:not(.active){background:#e8eaf6;border-color:#1a237e}
+.hidden{display:none!important}
+.summary-card{position:sticky;top:20px}
+.s-title{font-size:18px;font-weight:700;color:#1a237e;margin-bottom:2px}
+.s-sub{font-size:11px;color:#888;margin-bottom:14px}
+.line{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:0.5px solid #f0f0f0}
+.lbl{color:#666}.val{font-weight:500}.val-red{font-weight:500;color:#c62828}
+.total-box{background:#1a237e;border-radius:10px;padding:14px 16px;margin-top:14px;color:#fff}
+.total-lbl{font-size:11px;opacity:.75;margin-bottom:2px}
+.total-amt{font-size:26px;font-weight:700;color:#ffd600}
+.cr{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-top:0.5px solid rgba(255,255,255,.2)}
+.cr span:first-child{opacity:.75}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:6px;margin:2px 2px 0 0;font-weight:500}
+.tag-blue{background:#e3f2fd;color:#0d47a1}
+.tag-green{background:#e8f5e9;color:#1b5e20}
+.tag-yellow{background:#fff8e1;color:#e65100}
+.note{font-size:11px;color:#b71c1c;margin-top:8px;padding:8px 10px;background:#fff3e0;border-radius:6px;line-height:1.6}
+.info-box{background:#e8eaf6;border-radius:8px;padding:10px 12px;margin-top:10px}
+.ib-lbl{font-size:11px;color:#5c6bc0;margin-bottom:3px}
+.ib-val{font-size:15px;font-weight:600;color:#283593}
+.reset-btn{width:100%;margin-top:12px;padding:9px;border:0.5px solid #ccc;border-radius:8px;background:#fff;color:#666;font-size:13px;cursor:pointer}
+.reset-btn:hover{background:#f5f5f5}
+.left-col{display:flex;flex-direction:column;gap:14px}
+.disabled{opacity:.4;pointer-events:none}
+.divider{border:none;border-top:0.5px solid #eee;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">English4CallCenters</div>
+  <div class="promo">Promoción 3 de junio — 4 de julio</div>
+</div>
+<div class="container">
+  <div class="left-col">
+
+    <!-- PASO 1 -->
+    <div class="card">
+      <h2><span class="step">1</span> País</h2>
+      <select id="sel-pais" onchange="onPais()">
+        <option value="">-- Selecciona un país --</option>
+        <option value="SV">El Salvador (USD $)</option>
+        <option value="GT">Guatemala (Q)</option>
+        <option value="NICA_D">Nicaragua (USD $)</option>
+        <option value="NICA_C">Nicaragua (C$)</option>
+        <option value="HN">Honduras (L)</option>
+        <option value="CO">Colombia (COP)</option>
+        <option value="MX">México (MXN)</option>
+        <option value="PE">Perú (S/.)</option>
+        <option value="USA">USA / CAN (USD $)</option>
+        <option value="CR">Costa Rica (₡)</option>
+      </select>
+    </div>
+
+    <!-- PASO 2 -->
+    <div class="card disabled" id="paso2">
+      <h2><span class="step">2</span> Modalidad y horario</h2>
+      <label>Modalidad</label>
+      <div class="tg" id="grp-modalidad">
+        <button class="btn" onclick="setModalidad('LV',this)">Lunes a viernes</button>
+        <button class="btn" onclick="setModalidad('FDS',this)">Fin de semana</button>
+      </div>
+      <div id="horario-wrap" class="hidden" style="margin-top:12px">
+        <label>Horario</label>
+        <div class="tg" id="grp-horario">
+          <button class="btn" id="btn-especial" onclick="setHorario('especial',this)">10am / 2pm / 4pm</button>
+          <button class="btn" onclick="setHorario('normal',this)">Otro horario</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 3 -->
+    <div class="card disabled" id="paso3">
+      <h2><span class="step">3</span> Tipo de inscripción</h2>
+      <div class="tg" id="grp-tipo">
+        <button class="btn" onclick="setTipo('OPEN',this)">Open</button>
+        <button class="btn" onclick="setTipo('REINGRESO',this)">Reingreso</button>
+        <button class="btn" onclick="setTipo('REFERIDO',this)">Referido</button>
+        <button class="btn" onclick="setTipo('RESERVA',this)">Reserva</button>
+        <button class="btn" onclick="setTipo('MEMBRESIA',this)">Membresía</button>
+      </div>
+      <!-- Reserva: ¿para qué? -->
+      <div id="res-para-wrap" class="hidden" style="margin-top:12px">
+        <label>¿La reserva es para?</label>
+        <div class="tg" id="grp-res-para">
+          <button class="btn" onclick="setReservaPara('OPEN',this)">Open / Referido</button>
+          <button class="btn" onclick="setReservaPara('MEM',this)">Membresía</button>
+        </div>
+      </div>
+      <!-- Reserva: tipo -->
+      <div id="res-tipo-wrap" class="hidden" style="margin-top:12px">
+        <label>Tipo de reserva</label>
+        <div class="tg" id="grp-res-tipo"></div>
+      </div>
+    </div>
+
+    <!-- PASO 4: Membresía -->
+    <div class="card hidden" id="paso4">
+      <h2><span class="step">4</span> Membresía</h2>
+      <label>Tipo de membresía</label>
+      <select id="sel-nivel" onchange="onNivel()">
+        <option value="">-- Selecciona --</option>
+      </select>
+      <label>Número de meses</label>
+      <select id="sel-meses" onchange="calcular()">
+        <option value="">-- Selecciona --</option>
+      </select>
+      <label>Cuotas</label>
+      <div class="tg" id="grp-cuotas">
+        <button class="btn" onclick="setCuota('1',this)">1 cuota</button>
+        <button class="btn" onclick="setCuota('2',this)">2 cuotas</button>
+        <button class="btn" onclick="setCuota('3',this)">3 cuotas</button>
+      </div>
+    </div>
+
+    <!-- PASO 5: Extras -->
+    <div class="card hidden" id="paso5">
+      <h2><span class="step" id="num5">4</span> Extras</h2>
+      <div id="demo-wrap" class="hidden">
+        <label>¿Aplica descuento Clase Demo?</label>
+        <div class="tg" id="grp-demo">
+          <button class="btn" onclick="setDemo('SI',this)">Sí</button>
+          <button class="btn" onclick="setDemo('NO',this)">No</button>
+        </div>
+        <div class="divider"></div>
+      </div>
+      <label>Upsell de libros (opcional)</label>
+      <select id="sel-libros" onchange="calcular()">
+        <option value="0">Sin libros</option>
+        <option value="1">1 libro</option>
+        <option value="2">2 libros</option>
+        <option value="3">3 libros</option>
+        <option value="5">5 libros</option>
+        <option value="7">7 libros</option>
+      </select>
+    </div>
+
+  </div>
+
+  <!-- RESUMEN -->
+  <div class="summary-card">
+    <div class="card">
+      <div class="s-title">English4CallCenters</div>
+      <div class="s-sub">Resumen de cotización</div>
+      <div id="sum-lines">
+        <div class="line"><span class="lbl">País</span><span class="val" id="s-pais">—</span></div>
+        <div class="line"><span class="lbl">Modalidad</span><span class="val" id="s-modalidad">—</span></div>
+        <div class="line"><span class="lbl">Horario</span><span class="val" id="s-horario">—</span></div>
+        <div class="line"><span class="lbl">Tipo</span><span class="val" id="s-tipo">—</span></div>
+        <div class="line hidden" id="sl-res-para"><span class="lbl">Reserva para</span><span class="val" id="s-res-para">—</span></div>
+        <div class="line hidden" id="sl-res-tipo"><span class="lbl">Tipo reserva</span><span class="val" id="s-res-tipo">—</span></div>
+        <div class="line hidden" id="sl-nivel"><span class="lbl">Tipo membresía</span><span class="val" id="s-nivel">—</span></div>
+        <div class="line hidden" id="sl-meses"><span class="lbl">Meses</span><span class="val" id="s-meses">—</span></div>
+        <div class="line hidden" id="sl-base"><span class="lbl">Precio base</span><span class="val" id="s-base">—</span></div>
+        <div class="line hidden" id="sl-desc"><span class="lbl" id="s-desc-lbl">Descuento</span><span class="val val-red" id="s-desc-val">—</span></div>
+        <div class="line hidden" id="sl-libros"><span class="lbl">Libros</span><span class="val" id="s-libros">—</span></div>
+      </div>
+      <div id="mens-info" class="info-box hidden">
+        <div class="ib-lbl">Segundo mes en adelante (mensualidad)</div>
+        <div class="ib-val" id="s-mensualidad">—</div>
+      </div>
+      <div class="total-box">
+        <div class="total-lbl">Total a pagar</div>
+        <div class="total-amt" id="s-total">—</div>
+        <div id="cuotas-wrap"></div>
+      </div>
+      <div id="tags-wrap" style="margin-top:10px"></div>
+      <div id="notes-wrap"></div>
+      <button class="reset-btn" onclick="resetAll()">↺ Nueva cotización</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const S={pais:'',modalidad:'',horario:'',tipo:'',resPara:'',resTipo:'',nivel:'',meses:'',cuotas:'1',demo:'NO',libros:'0'};
+
+const PAIS_NAMES={SV:'El Salvador',GT:'Guatemala',NICA_D:'Nicaragua (USD)',NICA_C:'Nicaragua (C$)',HN:'Honduras',CO:'Colombia',MX:'México',PE:'Perú',USA:'USA/CAN',CR:'Costa Rica'};
+const SYM={SV:'$',GT:'Q',NICA_D:'$',NICA_C:'C$',HN:'L',CO:'',MX:'',PE:'S/.',USA:'$',CR:'₡'};
+const IDX={SV:0,GT:1,NICA_D:2,NICA_C:3,HN:4,CO:5,MX:6,PE:7,USA:8,CR:9};
+
+const P_OPEN_LV   =[44.99,449,40,1480,1110,210000,1080,175,64.99,24000];
+const P_REING_LV  =[27.50,249,25,925,675,125000,625,105,37.50,14500];
+const P_REF_LV    =[44.99,449,40,1480,1110,210000,1080,175,64.99,24000];
+const P_OPEN_FDS  =[null,null,null,null,null,null,null,null,null,null];
+const P_REING_FDS =[19.00,224,22,810,550,113000,500,85,32.50,12000];
+const P_REF_FDS   =[27.99,349,33,1225,850,185000,820,134,54.99,19000];
+const MENS_LV     =[54.99,499,50,1850,1350,250000,1250,210,74.99,29000];
+const MENS_FDS    =[37.99,449,43,1590,1100,225000,1000,169,64.99,24000];
+
+const MEM_LV={
+  3:[164.97,1497,150,5550,4050,750000,3750,630,209.97,87000],
+  4:[219.96,1996,200,7400,5400,1000000,5000,840,279.96,116000],
+  5:[274.95,2495,250,9250,6750,1250000,6250,1050,349.95,145000],
+  6:[299.94,2634,282,10440,7140,1350000,6900,1119,395.94,150000],
+  7:[349.93,3073,329,12180,8330,1575000,8050,1305,461.93,169050],
+  8:[399.92,3512,376,13920,9520,1800000,9200,1492,527.92,193200],
+  9:[404.91,3591,378,13995,9900,1800000,9360,1530,539.91,211500],
+  10:[449.90,3990,420,15550,11000,2000000,10400,1700,599.90,235000]
+};
+const MEM_FDS={3:[104.97,1227,123,4560,3105,645000,3000,507,179.97,72000],4:[139.96,1636,164,6080,4140,860000,4000,676,239.96,96000],5:[174.95,2045,205,7600,5175,1075000,5000,845,299.95,120000],6:[197.94,2334,228,8460,5760,1230000,5700,888,329.94,123000],7:[230.93,2723,266,9870,6720,1435000,6650,1036,384.93,143500],8:[263.92,3112,304,11280,7680,1640000,7600,1184,439.92,183500],9:[269.91,3141,297,11025,7740,1701000,8010,1188,449.91,184500],10:[299.90,3490,330,12250,8600,1890000,8900,1320,499.90,182000],11:[329.89,3839,363,13475,9460,2079000,9790,1452,549.89,200200],12:[359.88,4188,396,14700,10320,2268000,10680,1584,599.88,218400],13:[389.87,4537,429,15925,11180,2457000,11570,1716,649.87,236600],14:[419.86,4886,462,17150,12040,2646000,12460,1848,689.96,254800],15:[449.85,5235,495,18375,12900,2835000,13350,1980,749.85,273000],16:[479.84,5584,528,19600,13760,3024000,14240,2112,799.84,291200],17:[509.83,5933,561,20825,14620,3213000,15130,2244,849.83,309400],18:[539.82,6282,594,22050,15480,3402000,16020,2376,899.82,327600],19:[569.81,6631,627,23275,16340,3591000,16910,2508,949.81,345800],20:[599.80,6980,660,24500,17200,3780000,17800,2640,999.80,364000]};
+
+const NIVELES_LV={VIP:[3,4,5],SILVER:[6,7,8],GOLD:[9,10]};
+const NIVELES_FDS={VIP:[3,4,5],SILVER:[6,7,8,9,10],GOLD:[11,12,13,14,15,16,17,18,19,20]};
+
+const DESC_DEMO     =[5,50,5,185,120,25000,85,20,5,2500];
+const DESC_MEM      =[10,50,10,370,250,40000,180,35,10,5000];
+const RES_NOR_OPEN  =[20,200,20,740,400,90000,350,75,20,10500];
+const RES_NOR_MEM   =[50,500,50,1850,1250,200000,925,150,50,26000];
+const RES_ESP_OPEN  =[10,100,10,370,200,50000,250,50,10,5000];
+const RES_ESP_MEM   =[20,200,20,740,400,90000,350,75,20,10500];
+const RES_SUPER_MEM =[10,100,10,370,200,50000,250,50,10,5000];
+const UPSELL={1:[5.99,50,6,220,140,23300,100,23,5.99,3100],2:[10.99,90,11,400,260,43000,200,46,10.99,5700],3:[14.99,120,15,550,360,58000,280,55,14.99,7800],5:[17.99,140,18,650,460,69900,330,69,17.99,9300],7:[19.99,160,20,730,480,77900,200,74,19.99,10400]};
+
+function fmt(v,p){
+  if(v===null||v===undefined||isNaN(v))return'—';
+  const s=SYM[p]||'';
+  if(['CO','MX'].includes(p))return s+' '+Math.round(v).toLocaleString();
+  if(p==='CR')return s+Math.round(v).toLocaleString();
+  return s+parseFloat(v).toFixed(2);
+}
+function g(id){return document.getElementById(id);}
+function sv(id,v){const e=g(id);if(e)e.textContent=v;}
+function sh(id){const e=g(id);if(e)e.classList.remove('hidden');}
+function hi(id){const e=g(id);if(e)e.classList.add('hidden');}
+function cl(id){const e=g(id);if(e)e.innerHTML='';}
+function clearTG(id){const e=g(id);if(e)e.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));}
+
+function onPais(){
+  S.pais=g('sel-pais').value;
+  g('paso2').classList.toggle('disabled',!S.pais);
+  calcular();
+}
+
+function setModalidad(val,el){
+  S.modalidad=val;S.horario='';S.tipo='';S.resPara='';S.resTipo='';S.nivel='';S.meses='';S.cuotas='1';S.demo='NO';S.libros='0';
+  clearTG('grp-modalidad');el.classList.add('active');
+  clearTG('grp-horario');clearTG('grp-tipo');
+  g('horario-wrap').classList.remove('hidden');
+  g('btn-especial').classList.toggle('hidden', val==='FDS');
+  g('paso3').classList.add('disabled');
+  g('paso4').classList.add('hidden');
+  g('paso5').classList.add('hidden');
+  hi('res-para-wrap');hi('res-tipo-wrap');
+  g('sel-libros').value='0';
+  actualizarNiveles();
+  calcular();
+}
+
+function setHorario(val,el){
+  S.horario=val;S.tipo='';S.resPara='';S.resTipo='';
+  clearTG('grp-horario');el.classList.add('active');
+  clearTG('grp-tipo');
+  g('paso3').classList.remove('disabled');
+  g('paso4').classList.add('hidden');
+  g('paso5').classList.add('hidden');
+  hi('res-para-wrap');hi('res-tipo-wrap');
+  calcular();
+}
+
+function setTipo(tipo,el){
+  S.tipo=tipo;S.resPara='';S.resTipo='';S.nivel='';S.meses='';S.cuotas='1';S.demo='NO';
+  clearTG('grp-tipo');el.classList.add('active');
+  clearTG('grp-cuotas');
+
+  const isRes=tipo==='RESERVA';
+  const isMem=tipo==='MEMBRESIA';
+  const isEsp=S.horario==='especial';
+
+  g('res-para-wrap').classList.toggle('hidden',!isRes);
+  hi('res-tipo-wrap');cl('grp-res-tipo');
+  g('paso4').classList.toggle('hidden',!isMem);
+  g('paso5').classList.remove('hidden');
+  g('num5').textContent=isMem?'5':'4';
+
+  const showDemo=!isEsp&&!isRes&&!isMem&&tipo!=='REINGRESO';
+  g('demo-wrap').classList.toggle('hidden',!showDemo);
+  if(!showDemo)S.demo='NO';
+
+  if(isMem)actualizarNiveles();
+  calcular();
+}
+
+function setReservaPara(val,el){
+  S.resPara=val;S.resTipo='';
+  clearTG('grp-res-para');el.classList.add('active');
+  const grp=g('grp-res-tipo');grp.innerHTML='';
+  const opts=val==='OPEN'?[['NORMAL','Normal'],['ESPECIAL','Especial']]:[['NORMAL','Normal'],['ESPECIAL','Especial'],['SUPER','Súper especial']];
+  opts.forEach(([v,lbl])=>{
+    const b=document.createElement('button');
+    b.className='btn';b.textContent=lbl;
+    b.onclick=function(){setReservaTipo(v,this);};
+    grp.appendChild(b);
+  });
+  sh('res-tipo-wrap');
+  calcular();
+}
+
+function setReservaTipo(val,el){
+  S.resTipo=val;
+  clearTG('grp-res-tipo');el.classList.add('active');
+  calcular();
+}
+
+function setCuota(val,el){
+  S.cuotas=val;
+  clearTG('grp-cuotas');el.classList.add('active');
+  calcular();
+}
+
+function setDemo(val,el){
+  S.demo=val;
+  clearTG('grp-demo');el.classList.add('active');
+  calcular();
+}
+
+function actualizarNiveles(){
+  const sel=g('sel-nivel');
+  sel.innerHTML='<option value="">-- Selecciona --</option>';
+  g('sel-meses').innerHTML='<option value="">-- Selecciona --</option>';
+  if(!S.modalidad)return;
+  const nivs=S.modalidad==='LV'?NIVELES_LV:NIVELES_FDS;
+  Object.keys(nivs).forEach(n=>{const o=document.createElement('option');o.value=n;o.text=n;sel.appendChild(o);});
+}
+
+function onNivel(){
+  S.nivel=g('sel-nivel').value;S.meses='';
+  const sel=g('sel-meses');
+  sel.innerHTML='<option value="">-- Selecciona --</option>';
+  if(!S.nivel||!S.modalidad)return;
+  const nivs=S.modalidad==='LV'?NIVELES_LV:NIVELES_FDS;
+  (nivs[S.nivel]||[]).forEach(m=>{const o=document.createElement('option');o.value=m;o.text=m+' mes'+(m>1?'es':'');sel.appendChild(o);});
+  calcular();
+}
+
+function calcular(){
+  S.meses=g('sel-meses').value;
+  S.libros=g('sel-libros').value;
+  const p=S.pais,i=IDX[p];
+
+  sv('s-pais',PAIS_NAMES[p]||'—');
+  sv('s-modalidad',S.modalidad==='LV'?'Lunes a viernes':S.modalidad==='FDS'?'Fin de semana':'—');
+  sv('s-horario',S.horario==='especial'?'10am / 2pm / 4pm':S.horario==='normal'?'Otro horario':'—');
+  const tLbls={OPEN:'Open',REINGRESO:'Reingreso',REFERIDO:'Referido',MEMBRESIA:'Membresía',RESERVA:'Reserva'};
+  sv('s-tipo',tLbls[S.tipo]||'—');
+
+  if(!p||!S.modalidad||!S.horario||!S.tipo){sv('s-total','—');cl('cuotas-wrap');cl('tags-wrap');cl('notes-wrap');return;}
+
+  const isMem=S.tipo==='MEMBRESIA';
+  const isRes=S.tipo==='RESERVA';
+  const isEsp=S.horario==='especial';
+  const isLV=S.modalidad==='LV';
+  const mens=isLV?MENS_LV:MENS_FDS;
+
+  // RESERVA
+  if(isRes){
+    hi('sl-nivel');hi('sl-meses');hi('mens-info');hi('sl-libros');
+    if(!S.resPara){sh('sl-res-para');sv('s-res-para','—');hi('sl-res-tipo');hi('sl-base');hi('sl-desc');sv('s-total','—');cl('cuotas-wrap');cl('tags-wrap');cl('notes-wrap');return;}
+    sh('sl-res-para');sv('s-res-para',S.resPara==='OPEN'?'Open / Referido':'Membresía');
+    if(!S.resTipo){hi('sl-res-tipo');hi('sl-base');hi('sl-desc');sv('s-total','—');return;}
+    sh('sl-res-tipo');
+    const rTipoLbl=S.resTipo==='NORMAL'?'Normal':S.resTipo==='ESPECIAL'?'Especial':'Súper especial';
+    sv('s-res-tipo',rTipoLbl);
+    let rArr=null;
+    if(S.resPara==='OPEN') rArr=S.resTipo==='NORMAL'?RES_NOR_OPEN:RES_ESP_OPEN;
+    else rArr=S.resTipo==='NORMAL'?RES_NOR_MEM:S.resTipo==='ESPECIAL'?RES_ESP_MEM:RES_SUPER_MEM;
+    const monto=rArr?rArr[i]:null;
+    sh('sl-base');sv('s-base',fmt(monto,p));hi('sl-desc');
+    sv('s-total',fmt(monto,p));cl('cuotas-wrap');
+    g('tags-wrap').innerHTML=`<span class="tag tag-blue">Reserva ${rTipoLbl} — ${S.resPara==='OPEN'?'Open/Referido':'Membresía'}</span>`;
+    cl('notes-wrap');
+    return;
+  }
+
+  hi('sl-res-para');hi('sl-res-tipo');
+
+  let base=null,desc=0,descLbl='',tags=[],notas=[];
+
+  if(isMem){
+    sh('sl-nivel');sh('sl-meses');
+    sv('s-nivel',S.nivel||'—');
+    sv('s-meses',S.meses?S.meses+' mes'+(parseInt(S.meses)>1?'es':''):'—');
+    if(!S.nivel||!S.meses){sv('s-total','—');hi('sl-base');hi('sl-desc');hi('sl-libros');cl('cuotas-wrap');cl('tags-wrap');cl('notes-wrap');return;}
+    const tabla=isLV?MEM_LV:MEM_FDS;
+    base=tabla[parseInt(S.meses)]?tabla[parseInt(S.meses)][i]:null;
+    hi('mens-info');
+    // Descuento membresía solo en horario especial
+    if(isEsp){
+      desc=DESC_MEM[i]||0;
+      descLbl='Desc. membresía horario especial';
+      tags.push({t:'Desc. membresía horario especial',c:'tag-yellow'});
+    }
+  } else {
+    hi('sl-nivel');hi('sl-meses');
+    const pmap={OPEN:isLV?P_OPEN_LV:P_OPEN_FDS,REINGRESO:isLV?P_REING_LV:P_REING_FDS,REFERIDO:isLV?P_REF_LV:P_REF_FDS};
+    if(S.tipo==='REINGRESO'){
+      base=pmap['REINGRESO'][i];
+    } else if(isEsp){
+      base=pmap[S.tipo]?pmap[S.tipo][i]:null;
+      tags.push({t:'Precio promoción junio',c:'tag-green'});
+    } else {
+      base=mens[i];
+      tags.push({t:'Precio mensualidad',c:'tag-blue'});
+      if(S.demo==='SI'){
+        desc=DESC_DEMO[i]||0;
+        descLbl='Desc. clase demo';
+        tags.push({t:'Desc. clase demo',c:'tag-yellow'});
+      }
+    }
+    sh('mens-info');sv('s-mensualidad',fmt(mens[i],p));
+  }
+
+  if(base===null){sv('s-total','No disponible');hi('sl-base');hi('sl-desc');return;}
+  sh('sl-base');sv('s-base',fmt(base,p));
+
+  if(desc>0){sh('sl-desc');sv('s-desc-lbl',descLbl);sv('s-desc-val','- '+fmt(desc,p));}
+  else{hi('sl-desc');}
+
+  const libN=parseInt(S.libros);let libP=0;
+  if(libN>0&&UPSELL[libN]){libP=UPSELL[libN][i]||0;sh('sl-libros');sv('s-libros',fmt(libP,p)+' ('+libN+' libro'+(libN>1?'s':'')+')');
+  }else{hi('sl-libros');}
+
+  const total=base+libP-desc;
+  sv('s-total',fmt(total,p));
+
+  let cuotasHTML='';
+  const cN=parseInt(S.cuotas)||1;
+  if(isMem&&cN>1){
+    const tieneExtras=desc>0||libN>0;
+    if(!tieneExtras){
+      const c=total/cN;
+      for(let k=1;k<=cN;k++)cuotasHTML+=`<div class="cr"><span>Cuota ${k}</span><span>${fmt(c,p)}</span></div>`;
+    } else {
+      const baseC=base/cN;
+      const c1=baseC+libP-desc;
+      const cRest=(base-baseC)/(cN-1);
+      cuotasHTML+=`<div class="cr"><span>Cuota 1</span><span>${fmt(c1,p)}</span></div>`;
+      for(let k=2;k<=cN;k++)cuotasHTML+=`<div class="cr"><span>Cuota ${k}</span><span>${fmt(cRest,p)}</span></div>`;
+      notas.push('Libros y descuentos se aplican en la primera cuota.');
+    }
+  }
+  g('cuotas-wrap').innerHTML=cuotasHTML;
+  g('tags-wrap').innerHTML=tags.map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('');
+  g('notes-wrap').innerHTML=notas.map(n=>`<div class="note">${n}</div>`).join('');
+}
+
+function resetAll(){
+  Object.assign(S,{pais:'',modalidad:'',horario:'',tipo:'',resPara:'',resTipo:'',nivel:'',meses:'',cuotas:'1',demo:'NO',libros:'0'});
+  g('sel-pais').value='';
+  g('sel-nivel').innerHTML='<option value="">-- Selecciona --</option>';
+  g('sel-meses').innerHTML='<option value="">-- Selecciona --</option>';
+  g('sel-libros').value='0';
+  document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+  g('paso2').classList.add('disabled');
+  g('paso3').classList.add('disabled');
+  g('paso4').classList.add('hidden');
+  g('paso5').classList.add('hidden');
+  g('horario-wrap').classList.add('hidden');
+  hi('res-para-wrap');hi('res-tipo-wrap');hi('mens-info');hi('demo-wrap');
+  ['sl-res-para','sl-res-tipo','sl-nivel','sl-meses','sl-base','sl-desc','sl-libros'].forEach(hi);
+  ['s-pais','s-modalidad','s-horario','s-tipo','s-res-para','s-res-tipo','s-nivel','s-meses','s-base','s-desc-val','s-libros','s-total','s-mensualidad'].forEach(id=>sv(id,'—'));
+  cl('cuotas-wrap');cl('tags-wrap');cl('notes-wrap');
+}
+</script>
+</body>
+</html>
