@@ -52,7 +52,7 @@ select:focus{border-color:#1a237e}
 <body>
 <div class="header">
   <div class="logo">English4CallCenters</div>
-  <div class="promo">Promoción 3 de junio — 4 de julio</div>
+  <div class="promo">Promoción 5 de julio — 3 de agosto</div>
 </div>
 <div class="container">
   <div class="left-col">
@@ -147,14 +147,14 @@ select:focus{border-color:#1a237e}
         </div>
         <div class="divider"></div>
       </div>
-      <label>Upsell de libros (opcional)</label>
+      <label>Upsell de cuadernos (opcional)</label>
       <select id="sel-libros" onchange="calcular()">
-        <option value="0">Sin libros</option>
-        <option value="1">1 libro</option>
-        <option value="2">2 libros</option>
-        <option value="3">3 libros</option>
-        <option value="5">5 libros</option>
-        <option value="7">7 libros</option>
+        <option value="0">Sin cuadernos</option>
+        <option value="1">1 cuaderno</option>
+        <option value="2">2 cuadernos</option>
+        <option value="3">3 cuadernos</option>
+        <option value="5">5 cuadernos</option>
+        <option value="7">7 cuadernos</option>
       </select>
     </div>
 
@@ -176,7 +176,7 @@ select:focus{border-color:#1a237e}
         <div class="line hidden" id="sl-meses"><span class="lbl">Meses</span><span class="val" id="s-meses">—</span></div>
         <div class="line hidden" id="sl-base"><span class="lbl">Precio base</span><span class="val" id="s-base">—</span></div>
         <div class="line hidden" id="sl-desc"><span class="lbl" id="s-desc-lbl">Descuento</span><span class="val val-red" id="s-desc-val">—</span></div>
-        <div class="line hidden" id="sl-libros"><span class="lbl">Libros</span><span class="val" id="s-libros">—</span></div>
+        <div class="line hidden" id="sl-libros"><span class="lbl">Cuadernos</span><span class="val" id="s-libros">—</span></div>
       </div>
       <div id="mens-info" class="info-box hidden">
         <div class="ib-lbl">Segundo mes en adelante (mensualidad)</div>
@@ -223,10 +223,12 @@ const MEM_LV={
 const MEM_FDS={3:[104.97,1227,123,4560,3105,645000,3000,507,179.97,72000],4:[139.96,1636,164,6080,4140,860000,4000,676,239.96,96000],5:[174.95,2045,205,7600,5175,1075000,5000,845,299.95,120000],6:[197.94,2334,228,8460,5760,1230000,5700,888,329.94,123000],7:[230.93,2723,266,9870,6720,1435000,6650,1036,384.93,143500],8:[263.92,3112,304,11280,7680,1640000,7600,1184,439.92,183500],9:[269.91,3141,297,11025,7740,1701000,8010,1188,449.91,184500],10:[299.90,3490,330,12250,8600,1890000,8900,1320,499.90,182000],11:[329.89,3839,363,13475,9460,2079000,9790,1452,549.89,200200],12:[359.88,4188,396,14700,10320,2268000,10680,1584,599.88,218400],13:[389.87,4537,429,15925,11180,2457000,11570,1716,649.87,236600],14:[419.86,4886,462,17150,12040,2646000,12460,1848,689.96,254800],15:[449.85,5235,495,18375,12900,2835000,13350,1980,749.85,273000],16:[479.84,5584,528,19600,13760,3024000,14240,2112,799.84,291200],17:[509.83,5933,561,20825,14620,3213000,15130,2244,849.83,309400],18:[539.82,6282,594,22050,15480,3402000,16020,2376,899.82,327600],19:[569.81,6631,627,23275,16340,3591000,16910,2508,949.81,345800],20:[599.80,6980,660,24500,17200,3780000,17800,2640,999.80,364000]};
 
 const NIVELES_LV={VIP:[3,4,5],SILVER:[6,7,8],GOLD:[9,10]};
-const NIVELES_FDS={VIP:[3,4,5],SILVER:[6,7,8,9,10],GOLD:[11,12,13,14,15,16,17,18,19,20]};
+const NIVELES_FDS={VIP:[3,4,5],SILVER:[6,7,8,9],GOLD:[10,11,12,13,14,15,16,17,18,19,20]};
 
 const DESC_DEMO     =[5,50,5,185,120,25000,85,20,5,2500];
 const DESC_MEM      =[10,50,10,370,240,40000,170,35,10,5000];
+const DESC_REING_LV  =[27.49,250,25,925,675,125000,625,105,37.49,14500];
+const DESC_REING_FDS =[18.99,225,21,780,550,112000,500,84,32.49,12000];
 const RES_NOR_OPEN  =[20,200,20,740,400,90000,350,75,20,10500];
 const RES_NOR_MEM   =[50,500,50,1850,1250,200000,925,150,50,26000];
 const RES_ESP_OPEN  =[10,100,10,370,200,50000,250,50,10,5000];
@@ -417,6 +419,9 @@ function calcular(){
     const pmap={OPEN:isLV?P_OPEN_LV:P_OPEN_FDS,REINGRESO:isLV?P_REING_LV:P_REING_FDS,REFERIDO:isLV?P_REF_LV:P_REF_FDS};
     if(S.tipo==='REINGRESO'){
       base=pmap['REINGRESO'][i];
+      desc=(isLV?DESC_REING_LV:DESC_REING_FDS)[i]||0;
+      descLbl='Desc. extra reingreso';
+      tags.push({t:'Desc. extra reingreso',c:'tag-yellow'});
     } else if(isEsp){
       base=pmap[S.tipo]?pmap[S.tipo][i]:null;
       tags.push({t:'Precio promoción junio',c:'tag-green'});
@@ -439,7 +444,7 @@ function calcular(){
   else{hi('sl-desc');}
 
   const libN=parseInt(S.libros);let libP=0;
-  if(libN>0&&UPSELL[libN]){libP=UPSELL[libN][i]||0;sh('sl-libros');sv('s-libros',fmt(libP,p)+' ('+libN+' libro'+(libN>1?'s':'')+')');
+  if(libN>0&&UPSELL[libN]){libP=UPSELL[libN][i]||0;sh('sl-libros');sv('s-libros',fmt(libP,p)+' ('+libN+' cuaderno'+(libN>1?'s':'')+')');
   }else{hi('sl-libros');}
 
   const total=base+libP-desc;
@@ -458,7 +463,7 @@ function calcular(){
       const cRest=(base-baseC)/(cN-1);
       cuotasHTML+=`<div class="cr"><span>Cuota 1</span><span>${fmt(c1,p)}</span></div>`;
       for(let k=2;k<=cN;k++)cuotasHTML+=`<div class="cr"><span>Cuota ${k}</span><span>${fmt(cRest,p)}</span></div>`;
-      notas.push('Libros y descuentos se aplican en la primera cuota.');
+      notas.push('Cuadernos y descuentos se aplican en la primera cuota.');
     }
   }
   g('cuotas-wrap').innerHTML=cuotasHTML;
